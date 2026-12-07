@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MotionLab</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <h1>Motion<span>Lab</span></h1>
+        <p>Movement Analysis Platform</p>
+        <small>Development Version 0.6</small>
+    </header>
+
+    <nav class="mode-nav"><strong>Einzelansicht</strong><a href="compare.html">Systemvergleich →</a></nav>
+    <main>
+
+        <aside>
+
+            <section>
+                <h2>01 · Datensatz</h2>
+
+                <label>Markersystem</label>
+                <select id="markerSystem">
+    <option value="auto">
+        Automatisch erkennen
+    </option>
+    <option value="pig">
+        Plug-in Gait + Cluster
+    </option>
+    <option value="theia">
+        Theia – Markerless
+    </option>
+</select>
+
+                <label>Bewegungsart</label>
+                <select id="movementType">
+                    <option>Nicht definiert</option>
+                    <option>Gehen</option>
+                    <option>Laufen</option>
+                    <option>Skifahren</option>
+                    <option>Springen</option>
+                    <option>Andere Bewegung</option>
+                </select>
+
+                <label>CSV-Datei auswählen</label>
+                <input type="file"
+                       id="fileInput"
+                       accept=".csv">
+
+                <div id="dataInfo">
+                    Noch keine Daten geladen
+                </div>
+            </section>
+
+            <section>
+                <h2>02 · Darstellung</h2>
+
+                <label class="check">
+                    <input type="checkbox"
+                           id="showOriginal" checked>
+                    Originalbewegung
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           id="showVariation">
+                    Bewegungsvariation
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           id="showMarkers" checked>
+                    Marker
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           id="showSkeleton" checked>
+                    Skelett
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           id="showGrid" checked>
+                    Koordinatensystem
+                </label>
+
+                <button id="resetCamera">
+                    Kamera zurücksetzen
+                </button>
+            </section>
+
+            <section>
+                <h2>03 · Körpersegmente</h2>
+
+                <label class="check">
+                    <input type="checkbox"
+                           class="segment"
+                           value="head" checked>
+                    Kopf
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           class="segment"
+                           value="trunk" checked>
+                    Rumpf
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           class="segment"
+                           value="pelvis" checked>
+                    Becken
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           class="segment"
+                           value="arms" checked>
+                    Arme
+                </label>
+
+                <label class="check">
+                    <input type="checkbox"
+                           class="segment"
+                           value="legs" checked>
+                    Beine und Füsse
+                </label>
+            </section>
+
+            <section>
+                <h2>04 · Bewegungsvariation</h2>
+
+                <label>
+                    Laterale Oberkörperneigung
+                    <output id="lateralValue">0°</output>
+                </label>
+
+                <input type="range"
+                       id="lateral"
+                       min="-45" max="45" value="0">
+
+                <label>
+                    Oberkörpervorneigung
+                    <output id="forwardValue">0°</output>
+                </label>
+
+                <input type="range"
+                       id="forward"
+                       min="-30" max="60" value="0">
+
+                <label>
+                    Laterale Verschiebung
+                    <output id="shiftValue">0 mm</output>
+                </label>
+
+                <input type="range"
+                       id="shift"
+                       min="-200" max="200" value="0">
+
+                <p id="variationHint" class="hint">Theia: experimentelle geometrische Variation; keine biomechanische Simulation.</p>
+                <button id="resetVariation">
+                    Variation zurücksetzen
+                </button>
+            </section>
+
+        </aside>
+
+        <div class="workspace">
+
+            <div class="viewer-header">
+                <h2>3D Movement Viewer</h2>
+
+                <div class="legend">
+                    <span class="original-dot"></span>
+                    Original
+                    <span class="variation-dot"></span>
+                    Variation
+                </div>
+            </div>
+
+            <div id="viewer"></div>
+
+            <div class="controls">
+
+                <div class="playback">
+
+                    <button id="play">▶ Play</button>
+                    <button id="pause">Ⅱ Pause</button>
+                    <button id="previous">◀ Frame</button>
+                    <button id="next">Frame ▶</button>
+                    <button id="restart">↺</button>
+
+                    <select id="speed">
+                        <option value="0.1">0.1×</option>
+                        <option value="0.25">0.25×</option>
+                        <option value="0.5">0.5×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="1.5">1.5×</option>
+                        <option value="2">2×</option>
+                        <option value="4">4×</option>
+                    </select>
+
+                </div>
+
+                <input type="range"
+                       id="timeline"
+                       min="0" max="0" value="0">
+
+                <div id="qualityInfo" aria-live="off"></div>
+                <div class="time-info">
+                    <span id="currentTime">0.000 s</span>
+                    <span id="frameInfo">Frame –</span>
+                    <span id="totalTime">0.000 s</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>
